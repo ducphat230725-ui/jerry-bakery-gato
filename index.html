@@ -618,6 +618,14 @@ body{background:#E7E3DE;font-size:15px}#app{background:var(--bg)}
 #app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .sheet:has(.foot){padding-bottom:0}
 .foot{border-bottom:max(18px,env(safe-area-inset-bottom)) solid #3E2217;bottom:0}
+.lhome{width:34px;height:34px;border-radius:4px;border:2px solid rgba(0,0,0,.2);background:#fff;color:#52301F;display:grid;place-items:center;padding:0;cursor:pointer;background-clip:padding-box}
+.lgo{background:#5E3A27!important;box-shadow:0 2px 8px rgba(62,34,23,.22)!important}
+.login .tile.on{background:#5E3A27!important;border-color:#5E3A27!important}
+.login .roles .tile{height:88px;gap:6px;font-size:14px}
+.login .ricon{width:40px;height:40px}.login .ricon svg{width:22px;height:22px}
+@media(max-height:780px){.login .roles .tile{height:76px;font-size:13px}.login .ricon{width:34px;height:34px}.login .ricon svg{width:19px;height:19px}}
+@media(max-height:680px){.login .roles .tile{height:68px}.login .ricon{width:30px;height:30px}}
+.bar{padding-top:max(12px,env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -680,7 +688,8 @@ const AREAS={ // quận cũ: [vĩ độ, kinh độ]
  'Long Biên':[21.0480,105.8900],'Nam Từ Liêm':[21.0150,105.7620],'Bắc Từ Liêm':[21.0700,105.7650],'Hà Đông':[20.9700,105.7780],
  'Thanh Trì':[20.9420,105.8450],'Gia Lâm':[21.0230,105.9400],'Đông Anh':[21.1300,105.8500],'Khác / ngoại thành':[20.9450,105.7600]
 };
-const BRANCH={'ĐVN':{n:'Đặng Văn Ngữ',ll:[21.0120,105.8300]},'TT':{n:'Trung Tiền',ll:[21.0190,105.8400]}};
+const BRANCH={'ĐVN':{n:'Đặng Văn Ngữ',addr:'Số 10 ngõ 4 Đặng Văn Ngữ, Đống Đa, Hà Nội',ll:[21.0118,105.8322]},'TT':{n:'Trung Tiền',addr:'78 Trung Tiền, Đống Đa, Hà Nội',ll:[21.0189,105.8370]}};
+(()=>{try{const b=JSON.parse(localStorage.getItem('jb_branch')||'null');if(b)for(const k in b)if(BRANCH[k]&&b[k].lat)BRANCH[k].ll=[b[k].lat,b[k].lng]}catch(e){}})();
 const STREETS={'Ba Đình':['kim ma','ngoc khanh','doi can','lieu giai','giang vo','ba dinh','van phuc','nguyen thai hoc'],
  'Đống Đa':['chua boc','tay son','xa dan','dang van ngu','kham thien','trung tien','thai ha','lang ha','nguyen luong bang','ton duc thang','dong da','huynh thuc khang'],
  'Cầu Giấy':['tran thai tong','xuan thuy','cau giay','tran duy hung','duy tan','hoang quoc viet','nguyen khanh toan','trung kinh'],
@@ -1587,7 +1596,7 @@ async function pushNow(){if(!LIVE||!SY.ready)return;if(pushing){pushNow.again=1;
   pushNow.failed=false;syncErr='';S.lastSync=new Date();S.savedAt=new Date();store.set('jb_sync',SY);store.set('jb_db_v2',DB)}
  catch(e){pushNow.failed=true;syncErr='Chưa lưu được lên hệ thống. Dữ liệu vẫn giữ trên máy này.'}
  pushing=false;S.saving=false;if(syncErr)reSync();else setSync();if(pushNow.again){pushNow.again=0;pushNow()}}
-async function pull(){const r=await apiGet({a:'pull',since:SY.last||0});let ch=0;(r.items||[]).forEach(it=>{if(applyRemote(it))ch++});SY.last=r.now;SY.ready=1;store.set('jb_sync',SY);if(ch)store.set('jb_db_v2',DB);return ch}
+async function pull(){const r=await apiGet({a:'pull',since:SY.last||0});let ch=0;(r.items||[]).forEach(it=>{if(applyRemote(it))ch++});SY.last=r.now;SY.ready=1;store.set('jb_sync',SY);if(r.br){let mv=0;for(const k in r.br)if(BRANCH[k]&&r.br[k].lat&&(BRANCH[k].ll[0]!==r.br[k].lat||BRANCH[k].ll[1]!==r.br[k].lng)){BRANCH[k].ll=[r.br[k].lat,r.br[k].lng];mv=1}if(mv){store.set('jb_branch',r.br);ch++}}if(ch)store.set('jb_db_v2',DB);return ch}
 function liveBoot(){const c=store.get('jb_db_v2');if(c&&c.live)DB=c;else{DB={live:1,v:6,uv3:1,orders:[],shifts:[],gato:GATO_DEF.map(x=>({...x,p:{...x.p}})),le:LE_DEF.map(x=>({...x})),users:{},klog:[],sweeks:{}};SY.h={};SY.last=0;SY.ready=0}
  S.booting=!SY.ready;
  pull().then(()=>{if(!Object.keys(DB.users||{}).length){DB.uv3=1;ensureUsers();Object.values(DB.users).forEach(u=>u.must=true)}bepMig();S.booting=false;S.lastSync=new Date();store.set('jb_db_v2',DB);pushNow();if(!$('#layer').innerHTML)render()})
@@ -1626,7 +1635,8 @@ function leafLoad(){if(window.L||LLOAD)return;LLOAD=1;const c=document.createEle
 function lmapMount(){const LF=window.L,host=document.getElementById('lmapHost');if(!host||!window.L||host.firstChild)return;
  if(!LEL){LEL=document.createElement('div');LEL.style.cssText='width:100%;height:100%'}host.appendChild(LEL);
  if(!LMAP){LMAP=LF.map(LEL,{zoomControl:true}).setView([21.02,105.84],12);
-  LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMAP);LMAP._g=LF.layerGroup().addTo(LMAP)}
+  LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMAP);
+  const Home=LF.Control.extend({options:{position:'topleft'},onAdd(){const b=LF.DomUtil.create('button','lhome');b.type='button';b.title='Về vị trí 2 cơ sở';b.setAttribute('aria-label','Về vị trí 2 cơ sở');b.innerHTML=ic('home',18);LF.DomEvent.disableClickPropagation(b);b.onclick=()=>LMAP.fitBounds(Object.values(BRANCH).map(x=>x.ll),{padding:[60,60],maxZoom:16});return b}});LMAP.addControl(new Home());LMAP._g=LF.layerGroup().addTo(LMAP)}
  setTimeout(()=>LMAP.invalidateSize(),0);const M=S._md||{list:[],idx:[]},g=LMAP._g;g.clearLayers();
  Object.entries(BRANCH).forEach(([kk,b])=>LF.marker(b.ll,{icon:LF.divIcon({className:'lbr',html:`<span class="lbi">${ic('home',14)}</span><b>${kk}</b>`,iconSize:[60,26],iconAnchor:[13,13]}),zIndexOffset:500}).addTo(g));
  M.list.forEach((o,i)=>{const[bg,fg]=pinCol(o),p=pos(o);const m=LF.marker(p,{icon:LF.divIcon({className:'lpin',html:`<svg width="30" height="40" viewBox="-15 -36 30 40"><ellipse cx="0" cy="1" rx="5" ry="2" fill="#000" opacity=".2"/><path d="M0 0c-3-6-11-10-11-18a11 11 0 1 1 22 0c0 8-8 12-11 18z" fill="${bg}" stroke="${bg==='#FFFFFF'?'#8C7A6B':'#fff'}" stroke-width="2"/>${o.kb==='TT'?'<circle cx="0" cy="-33" r="3.6" fill="#2F5FA8" stroke="#fff" stroke-width="1"/>':''}<text x="0" y="-14" font-size="10.5" font-weight="800" fill="${fg}" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif">${pad2(M.idx[i])}</text></svg>`,iconSize:[30,40],iconAnchor:[15,36]})}).addTo(g);
