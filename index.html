@@ -977,6 +977,7 @@ html,body{background:#F2EFEA}
 <body>
 <div id="app"><p style="padding:20px">Đang mở app…</p></div>
 <div id="layer"></div>
+<script>window.__bootErr=function(m){try{var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#FDE2E2;color:#7A1C1C;border:1px solid #F2B8B5;border-radius:12px;padding:10px 12px;font:13px/1.45 -apple-system,sans-serif";(document.body||document.documentElement).appendChild(d)}d.innerHTML="<b>App chưa mở được trên máy này.</b><br>Chụp màn hình này gửi quản lý.<br><small>"+String(m).replace(/</g,"&lt;").slice(0,300)+"<br>"+navigator.userAgent.replace(/</g,"&lt;")+"</small>"}catch(e){}};window.addEventListener("error",function(e){if(!window.__booted)window.__bootErr(e.message+" @"+(e.lineno||""))});setTimeout(function(){if(!window.__booted)window.__bootErr("Hết thời gian khởi động")},12000);</script>
 <script>
 {
 /* ================= DỮ LIỆU GỐC ================= */
@@ -2446,7 +2447,7 @@ if(LIVE)liveBoot();else{const saved=store.get('jb_db_v2');if(saved&&saved.orders
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user)doSync(false)});
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 S.user=store.get('jb_user');if(S.user&&((!S.booting&&!(DB.users||{})[S.user.name])||!S.user.exp||S.user.exp<Date.now())){S.user=null;store.set('jb_user',null)}S.style=store.get('jb_style')||'A';
-render();
+render();window.__booted=1;
 }
 </script>
 </body>
