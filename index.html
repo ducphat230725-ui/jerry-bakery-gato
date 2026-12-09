@@ -1086,7 +1086,7 @@ function setSync(){const el=document.getElementById('syncBtn');if(el)el.innerHTM
 function genPin(){let p;do{p=String(Math.floor(100000+Math.random()*900000))}while(Object.values(DB.users||{}).some(x=>x.pin===p)||/^(\d)\1+$/.test(p)||p==='123456');return p}
 const DEMO_PIN={'Anh Thư':'246810','Khánh Giang':'135790','Ánh Tuyết':'112358','Bán hàng (đầu mối)':'202412','Hà':'314159','Nguyệt':'271828','Bếp trưởng':'161803','Bếp ĐVN':'141421','Chi':'246802','Thảo Nhi':'135791','Bếp Trung Tiền':'173205','Shipper Huy':'220011','Shipper Thành':'330022','Quản lý ship':'550055','Trang (Kế toán)':'445566','Lãnh đạo':'123456'};
 function ensureUsers(){if(!DB.users||!DB.uv3){DB.users={};DB.uv3=1}for(const r in ROLES)for(const n of ROLES[r].people)if(!DB.users[n])DB.users[n]={role:r,pin:DEMO_PIN[n]||genPin(),must:LIVE||!DEMO_PIN[n]};if(DB.users['Quản lý ship']&&!LIVE)DB.users['Quản lý ship'].lead=true;let i=0;const SD=['2023-03-01','2023-08-15','2024-01-10','2024-05-20','2024-09-02','2025-02-17','2025-06-09','2025-10-01'];Object.values(DB.users).forEach(u=>{i++;if(!u.code)u.code='JB'+String(i).padStart(3,'0');if(!u.start)u.start=SD[i%SD.length]})}
-const isLead=()=>S.user&&S.user.name==='Bếp trưởng';
+const isLead=()=>!!(S.user&&(S.user.name==='Bếp trưởng'||(S.user.role==='bep'&&((DB.users||{})[S.user.name]||{}).lead)));
 const isAdmin=()=>S.user&&S.user.role==='kt';
 function role(){return S.user&&ROLES[S.user.role]}
 function canMoney(){return role()&&role().money}
