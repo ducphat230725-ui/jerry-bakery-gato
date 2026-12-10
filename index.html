@@ -977,9 +977,10 @@ html,body{background:#F2EFEA}
 <body>
 <div id="app"><p style="padding:20px">Đang mở app…</p></div>
 <div id="layer"></div>
-<script>window.__bootErr=function(m){try{var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#FDE2E2;color:#7A1C1C;border:1px solid #F2B8B5;border-radius:12px;padding:10px 12px;font:13px/1.45 -apple-system,sans-serif";(document.body||document.documentElement).appendChild(d)}d.innerHTML="<b>App chưa mở được trên máy này.</b><br>Chụp màn hình này gửi quản lý.<br><small>"+String(m).replace(/</g,"&lt;").slice(0,300)+"<br>"+navigator.userAgent.replace(/</g,"&lt;")+"</small>"}catch(e){}};window.addEventListener("error",function(e){if(!window.__booted)window.__bootErr(e.message+" @"+(e.lineno||""))});setTimeout(function(){if(!window.__booted)window.__bootErr("Hết thời gian khởi động")},12000);</script>
+<script>window.__errs=[];window.__bootErr=function(m){try{window.__errs.push(String(m));var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#FDE2E2;color:#7A1C1C;border:1px solid #F2B8B5;border-radius:12px;padding:10px 12px;font:13px/1.45 -apple-system,sans-serif;max-height:60vh;overflow:auto";(document.body||document.documentElement).appendChild(d)}d.innerHTML="<b>App chưa mở được trên máy này.</b><br>Chụp màn hình này gửi quản lý.<br><small>"+window.__errs.map(function(x){return x.replace(/</g,"&lt;").slice(0,400)}).join("<br>")+"<br>"+navigator.userAgent.replace(/</g,"&lt;")+"</small>"}catch(e){}};window.addEventListener("error",function(e){if(!window.__booted)window.__bootErr((e.message||"lỗi")+" @"+(e.lineno||"")+":"+(e.colno||""))});window.addEventListener("unhandledrejection",function(e){if(!window.__booted)window.__bootErr("Promise: "+(e.reason&&(e.reason.message||e.reason)))});window.__step="html";setTimeout(function(){if(!window.__booted)window.__bootErr("Hết thời gian khởi động, dừng ở bước: "+window.__step)},12000);</script>
 <script>
 {
+window.__step='bắt đầu';
 /* ================= DỮ LIỆU GỐC ================= */
 const ROLES={
  mkt:{name:'Marketing / Bán hàng',short:'Tạo đơn',people:['Anh Thư','Khánh Giang','Ánh Tuyết','Bán hàng (đầu mối)'],money:true,create:true,listMoney:true},
@@ -1272,6 +1273,7 @@ function openOrder(id){const o=DB.orders.find(x=>x.id===id);if(!o)return;if(S.im
 function logChange(o,text){o.hist.push({by:S.user.name,at:stamp(),text});o.changedAt=Date.now();o.changedBy=S.user.name;o.seen=o.seen||{};o.seen[S.user.name]=o.changedAt}
 let DV=null;
 
+window.__step='danh mục';
 /* ================= DANH MỤC BÁNH ================= */
 function catRows(){const tab=S.catTab||'gato',q=norm(S.catQ||''),L=(tab==='gato'?DB.gato:DB.le).map((x,i)=>[x,i]).filter(([x])=>!x.stop).filter(([x])=>!q||norm(x.n+' '+(x.c||'')).includes(q));
  const row=([x,i])=>`<div class="cat ${x.hidden?'hid':''}">${tab==='le'?(leImg(x.n)?`<img class="lth" src="${leImg(x.n)}" alt="">`:'<span class="lth none">Chưa có ảnh</span>'):''}<span class="cc">${esc(x.c||'—')}</span><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><div class="hint">${tab==='gato'?(Object.keys(x.p).length?(Object.values(x.p).some(v=>+v)?Object.entries(x.p).map(([s,p])=>`${esc(s)}: ${+p?k(p):'?'}`).join(' · '):`Size ${Object.keys(x.p).join(', ')} · <b style="color:var(--bad)">chưa có giá</b>`):'Giá theo mẫu'):k(x.p)} · ĐVT ${esc(x.u||'cái')}</div></div>${x.hidden?`<span class="hidt">Đang ẩn</span><button class="btn sm" data-act="catHide" data-i="${i}">Bỏ ẩn</button>`:`<button class="btn sm" data-act="catEdit" data-i="${i}">Sửa</button><button class="btn sm" data-act="catAsk" data-i="${i}" aria-label="Ẩn bánh">Ẩn</button>`}</div>`;
@@ -2443,11 +2445,11 @@ function doSync(manual){if(LIVE){if(!SY.ready)return liveBoot();const had=!!sync
 setInterval(()=>{if(S.user&&!S.saving)doSync(false)},30000);
 
 /* ================= KHỞI ĐỘNG ================= */
-if(LIVE)liveBoot();else{const saved=store.get('jb_db_v2');if(saved&&saved.orders&&saved.v===6&&!saved.live)DB=saved;else{if(saved&&saved.users&&!saved.live)DB.users=saved.users;seed()}ensureUsers();bepMig();try{leMerge();gatoMerge();if(!(DB.meta||{}).stop1){stopMig();DB.meta=Object.assign(DB.meta||{},{stop1:1})}le2Mig()}catch(e){}store.set('jb_db_v2',DB)}
+window.__step='khởi động dữ liệu';if(LIVE)liveBoot();else{const saved=store.get('jb_db_v2');if(saved&&saved.orders&&saved.v===6&&!saved.live)DB=saved;else{if(saved&&saved.users&&!saved.live)DB.users=saved.users;seed()}ensureUsers();bepMig();try{leMerge();gatoMerge();if(!(DB.meta||{}).stop1){stopMig();DB.meta=Object.assign(DB.meta||{},{stop1:1})}le2Mig()}catch(e){}store.set('jb_db_v2',DB)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user)doSync(false)});
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-S.user=store.get('jb_user');if(S.user&&((!S.booting&&!(DB.users||{})[S.user.name])||!S.user.exp||S.user.exp<Date.now())){S.user=null;store.set('jb_user',null)}S.style=store.get('jb_style')||'A';
-render();window.__booted=1;
+window.__step='đọc đăng nhập';S.user=store.get('jb_user');if(S.user&&((!S.booting&&!(DB.users||{})[S.user.name])||!S.user.exp||S.user.exp<Date.now())){S.user=null;store.set('jb_user',null)}S.style=store.get('jb_style')||'A';
+window.__step='vẽ màn hình';render();window.__booted=1;
 }
 </script>
 </body>
